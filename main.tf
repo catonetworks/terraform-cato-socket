@@ -150,7 +150,7 @@ resource "cato_network_range" "default_interface_ranges" {
   translated_subnet = each.value.translated_subnet
   internet_only     = try(each.value.internet_only, false)
   # mDNS reflector is not supported on Routed ranges - pass null so the provider omits it
-  mdns_reflector    = each.value.range_type == "Routed" ? null : try(each.value.mdns_reflector, false)
+  mdns_reflector = each.value.range_type == "Routed" ? null : try(each.value.mdns_reflector, false)
 
   # DHCP settings - handle for all range types when provided
   # Only set dhcp_settings if dhcp_type is not null and not empty
@@ -201,7 +201,7 @@ resource "cato_wifi_ssid" "this" {
     each.value.security.mode == "PSK" && coalesce(
       try(var.wifi_ssid_passkeys[each.value.name], null),
       try(each.value.security.psk.passkey, null)
-    ) != null ? {
+      ) != null ? {
       psk = { passkey = coalesce(
         try(var.wifi_ssid_passkeys[each.value.name], null),
         try(each.value.security.psk.passkey, null)
