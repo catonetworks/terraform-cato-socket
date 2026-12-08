@@ -29,14 +29,19 @@ output "lan_interfaces" {
     } },
     { for k, v in cato_lan_interface_lag_member.lag_lan_members : k => {
       interface      = v
-      network_ranges = []  # LAG member interfaces don't have network ranges directly
+      network_ranges = [] # LAG member interfaces don't have network ranges directly
     } }
   )
 }
 
 output "default_interface_network_ranges" {
   description = "Network ranges created for the default/native LAN interface"
-  value = { for k, v in cato_network_range.default_interface_ranges : k => v }
+  value       = { for k, v in cato_network_range.default_interface_ranges : k => v }
+}
+
+output "wifi_ssids" {
+  description = "Map of Wi-Fi SSID name to the created cato_wifi_ssid resource ID"
+  value       = { for k, v in cato_wifi_ssid.this : k => v.id }
 }
 
 output "cato_license_site" {

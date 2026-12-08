@@ -16,17 +16,9 @@ variable "interface_id" {
 }
 
 variable "interface_index" {
-  description = "The index of the interface."
+  description = "The index of the interface. Accepted values are validated by the cato provider / Cato API (SocketInterfaceIDEnum) rather than here, so new interface ids (e.g. WBR1-4) do not require a module release."
   type        = string
-  validation {
-    condition = contains([
-      "WAN1", "WAN2", "LAN", "LAN1", "LAN2", "LTE", "USB1", "USB2",
-      "INT_1", "INT_2", "INT_3", "INT_4", "INT_5", "INT_6", "INT_7", "INT_8",
-      "INT_9", "INT_10", "INT_11", "INT_12", "INT_13", "INT_14", "INT_15", "INT_16"
-    ], var.interface_index)
-    error_message = "interface_index must be one of: WAN1, WAN2, LAN, LAN1, LAN2, LTE, USB1, USB2, INT_1 to INT_16."
-  }
-  default = null
+  default     = null
 }
 
 variable "name" {

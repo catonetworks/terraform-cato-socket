@@ -20,15 +20,16 @@ resource "cato_lan_interface" "interface" {
 
 module "network_ranges" {
   depends_on = [cato_lan_interface.interface]
-  source = "catonetworks/network-ranges-bulk/cato"
-  # source = "../../../terraform-cato-network-ranges-bulk"
-  
+  source     = "catonetworks/network-ranges-bulk/cato"
+  version    = "0.0.12"
+  # source = "../../../terraform-cato-network-ranges-bulk"   # local dev override
+
   network_range_data = [
     for range in var.network_ranges : merge(range, {
       site_id         = var.site_id
       interface_index = var.interface_index
       # Use the pre-calculated interface_id to avoid circular dependency
-      interface_id    = local.calculated_interface_id
+      interface_id = local.calculated_interface_id
     })
   ]
 }

@@ -48,11 +48,11 @@ variable "native_range_translated_subnet" {
 variable "native_range_dhcp_settings" {
   description = "Native range DHCP settings"
   type = object({
-    dhcp_type                  = optional(string)
-    ip_range                  = optional(string)
-    relay_group_id            = optional(string)
-    relay_group_name          = optional(string)
-    dhcp_microsegmentation    = optional(bool)
+    dhcp_type              = optional(string)
+    ip_range               = optional(string)
+    relay_group_id         = optional(string)
+    relay_group_name       = optional(string)
+    dhcp_microsegmentation = optional(bool)
   })
   default = null
 }
@@ -117,7 +117,7 @@ variable "cato_interfaces" {
 
 variable "lan_interfaces" {
   type = list(object({
-    id                = optional(string)  # Added to support stable indexing
+    id                = optional(string) # Added to support stable indexing
     interface_index   = optional(string)
     name              = optional(string)
     dest_type         = optional(string) # If dest_type is specified, module will attempt to create the lan_interface, otherwise the module will only create the network_ranges.
@@ -159,26 +159,64 @@ variable "license_bw" {
   default     = null
 }
 
+variable "wifi_ssids" {
+  description = "Wi-Fi SSIDs to create on this site, one cato_wifi_ssid resource per entry, keyed by SSID name. Matches the shape catocli exports for cato_wifi_ssid. 'id' is accepted but ignored (Terraform manages the resource ID via state). PSK passkeys are NOT part of this object -- the API never returns them, so they're supplied separately via wifi_ssid_passkeys, keyed by SSID name."
+  type = list(object({
+    id                        = optional(string)
+    name                      = string
+    network_interface_id      = string
+    band                      = string
+    category                  = string
+    enabled                   = optional(bool)
+    visible                   = optional(bool)
+    internet_only             = optional(bool)
+    subnet                    = string
+    local_ip                  = string
+    mdns_enabled              = bool
+    microsegmentation_enabled = bool
+    dhcp = optional(object({
+      dhcp_subnet = optional(string)
+    }))
+    security = object({
+      mode                 = string
+      auth_protocol        = string
+      track_authentication = optional(bool)
+      # Optional embedded passkey. The API never returns the real one, so the
+      # export emits security.psk.passkey = "CHANGE_ME" for PSK SSIDs; an explicit
+      # wifi_ssid_passkeys[name] entry overrides it. See the psk logic in main.tf.
+      psk = optional(object({ passkey = string }))
+    })
+  }))
+  default = []
+}
+
+variable "wifi_ssid_passkeys" {
+  description = "PSK passkeys for Wi-Fi SSIDs whose security.mode is \"PSK\", keyed by SSID name. The Cato API never returns the passkey, so it cannot be recovered on brownfield import or refresh. Updating (or first-creating) a PSK SSID requires supplying its passkey here; an entry omitted for an existing PSK SSID leaves security.psk unset on apply."
+  type        = map(string)
+  default     = {}
+  sensitive   = true
+}
+
 variable "default_interface_network_ranges" {
   description = "Network ranges for the default/native LAN interface (when no separate LAN interface resource is created)"
   type = list(object({
-    id                     = optional(string) # Network range ID for imports
-    name                   = string           # Network range name
-    range_type             = optional(string) # VLAN, Direct, etc.
-    subnet                 = string           # Subnet CIDR
-    local_ip               = optional(string)
-    gateway                = optional(string)
-    vlan                   = optional(number)
-    translated_subnet      = optional(string)
-    internet_only          = optional(bool)
-    mdns_reflector         = optional(bool)
-    interface_index        = optional(string) # Interface index for the network range
+    id                = optional(string) # Network range ID for imports
+    name              = string           # Network range name
+    range_type        = optional(string) # VLAN, Direct, etc.
+    subnet            = string           # Subnet CIDR
+    local_ip          = optional(string)
+    gateway           = optional(string)
+    vlan              = optional(number)
+    translated_subnet = optional(string)
+    internet_only     = optional(bool)
+    mdns_reflector    = optional(bool)
+    interface_index   = optional(string) # Interface index for the network range
     dhcp_settings = optional(object({
-      dhcp_type                  = optional(string)
-      ip_range                  = optional(string)
-      relay_group_id            = optional(string)
-      relay_group_name          = optional(string)
-      dhcp_microsegmentation    = optional(bool)
+      dhcp_type              = optional(string)
+      ip_range               = optional(string)
+      relay_group_id         = optional(string)
+      relay_group_name       = optional(string)
+      dhcp_microsegmentation = optional(bool)
     }))
   }))
   default = []

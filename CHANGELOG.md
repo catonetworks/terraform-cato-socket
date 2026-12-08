@@ -63,3 +63,9 @@
 
 ## 0.0.14 (2026-04-14)
 - Separate the wan_lte from wan interfaces in order of operations
+
+## 0.0.15 (2026-12-07)
+- Added `cato_wifi_ssid` support: new `wifi_ssids` list variable, a sensitive `wifi_ssid_passkeys` map variable (keyed by SSID name), a `cato_wifi_ssid.this` resource keyed by SSID name, and a `wifi_ssids` output. PSK passkeys are never returned by the API and are never exposed in outputs -- they flow in only through `wifi_ssid_passkeys`.
+- Fixed `lag_min_links` to only be passed to the provider when `interface_dest_type` is a LAG master (`LAN_LAG_MASTER` or `LAN_LAG_MASTER_AND_VRRP`); otherwise set to `null`.
+- Relaxed `interface_index` validation in `modules/lan_interface` to no longer hard-code an allowed-values list (now validated by the provider/API instead), allowing values like `WBR1`.
+- Reference the `network-ranges-bulk` child module from the registry (`catonetworks/network-ranges-bulk/cato` `0.0.12`) so this module is consumable from the Terraform Registry (the local `../` dev override is kept commented).
