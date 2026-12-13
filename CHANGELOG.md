@@ -69,3 +69,6 @@
 - Fixed `lag_min_links` to only be passed to the provider when `interface_dest_type` is a LAG master (`LAN_LAG_MASTER` or `LAN_LAG_MASTER_AND_VRRP`); otherwise set to `null`.
 - Relaxed `interface_index` validation in `modules/lan_interface` to no longer hard-code an allowed-values list (now validated by the provider/API instead), allowing values like `WBR1`.
 - Reference the `network-ranges-bulk` child module from the registry (`catonetworks/network-ranges-bulk/cato` `0.0.12`) so this module is consumable from the Terraform Registry (the local `../` dev override is kept commented).
+
+## 0.0.16 (2026-12-13)
+- Omit `vlan` on `Routed` network ranges — the provider rejects `vlan` on Routed ranges even when otherwise valid. Mirrors the existing `mdns_reflector`/`dhcp_settings` Routed handling.

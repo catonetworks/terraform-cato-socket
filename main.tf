@@ -138,15 +138,16 @@ resource "cato_network_range" "default_interface_ranges" {
     # Index by network range name with index for uniqueness
     "${range.name}_${idx}" => range
   }
-  depends_on        = [module.lan_interfaces]
-  site_id           = cato_socket_site.site.id
-  interface_index   = try(each.value.interface_index, null)
-  name              = each.value.name
-  range_type        = each.value.range_type
-  subnet            = each.value.subnet
-  local_ip          = try(each.value.local_ip, "") != "" ? each.value.local_ip : null
-  gateway           = try(each.value.gateway, "") != "" ? each.value.gateway : null
-  vlan              = each.value.vlan
+  depends_on      = [module.lan_interfaces]
+  site_id         = cato_socket_site.site.id
+  interface_index = try(each.value.interface_index, null)
+  name            = each.value.name
+  range_type      = each.value.range_type
+  subnet          = each.value.subnet
+  local_ip        = try(each.value.local_ip, "") != "" ? each.value.local_ip : null
+  gateway         = try(each.value.gateway, "") != "" ? each.value.gateway : null
+  # vlan is not allowed on Routed ranges - pass null so the provider omits it
+  vlan              = each.value.range_type == "Routed" ? null : each.value.vlan
   translated_subnet = each.value.translated_subnet
   internet_only     = try(each.value.internet_only, false)
   # mDNS reflector is not supported on Routed ranges - pass null so the provider omits it
